@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>德阳九中在校生异动登记系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', 'PingFang SC', 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 95vw;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea, #764ba2, #f093fb);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 25px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+        
+        .header h1 {
+            color: #2c3e50;
+            margin-bottom: 8px;
+            font-size: 32px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header p {
+            color: #7f8c8d;
+            font-size: 16px;
+            font-weight: 400;
+        }
+        
+        .school-badge {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 15px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        .filters {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 25px;
+            padding: 25px;
+            background: linear-gradient(135deg, #f8f9ff 0%, #f0f2ff 100%);
+            border-radius: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+            border: 1px solid rgba(102, 126, 234, 0.1);
+        }
+        
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .filter-group label {
+            font-weight: 600;
+            color: #495057;
+            min-width: 50px;
+            font-size: 14px;
+        }
+        
+        select, button {
+            padding: 12px 18px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+        
+        select {
+            background: white;
+            min-width: 140px;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+        
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        button {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        button:hover::before {
+            left: 100%;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .btn-refresh {
+            background: linear-gradient(135deg, #6c757d, #495057);
+        }
+        
+        .btn-refresh:hover {
+            box-shadow: 0 8px 20px rgba(108, 117, 125, 0.4);
+        }
+        
+        .status-legend {
+            display: flex;
+            gap: 30px;
+            margin: 25px 0;
+            justify-content: center;
+            flex-wrap: wrap;
+            padding: 20px;
+            background: rgba(248, 249, 250, 0.8);
+            border-radius: 12px;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 500;
+            padding: 8px 16px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+        
+        .legend-color {
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            border: 2px solid rgba(0,0,0,0.1);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .status-present { background: linear-gradient(135deg, #28a745, #20c997); }
+        .status-leave { background: linear-gradient(135deg, #ffc107, #fd7e14); }
+        .status-suspend { background: linear-gradient(135deg, #dc3545, #e83e8c); }
+        .status-transfer { background: linear-gradient(135deg, #17a2b8, #6f42c1); }
+        
+        .message {
+            padding: 16px 20px;
+            margin: 20px 0;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: 600;
+            display: none;
+            animation: slideIn 0.3s ease;
+            border-left: 4px solid;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .success { 
+            background: linear-gradient(135deg, #d4edda, #c3e6cb);
+            color: #155724;
+            border-left-color: #28a745;
+        }
+        
+        .error { 
+            background: linear-gradient(135deg, #f8d7da, #f5c6cb);
+            color: #721c24;
+            border-left-color: #dc3545;
+        }
+        
+        .info { 
+            background: linear-gradient(135deg, #d1ecf1, #bee5eb);
+            color: #0c5460;
+            border-left-color: #17a2b8;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 50px 20px;
+            color: #6c757d;
+            font-size: 16px;
+            display: none;
+        }
+        
+        .loading-spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .students-container {
+            display: none;
+            margin-top: 25px;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .status-grid {
+            overflow-x: auto;
+            border: 1px solid rgba(222, 226, 230, 0.8);
+            border-radius: 12px;
+            background: white;
+            max-height: 70vh;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1400px;
+            font-size: 13px;
+        }
+        
+        th, td {
+            border: 1px solid rgba(222, 226, 230, 0.6);
+            padding: 10px 6px;
+            text-align: center;
+            font-size: 12px;
+            transition: all 0.2s ease;
+        }
+        
+        th {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            white-space: nowrap;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+        
+        .student-info {
+            background: linear-gradient(135deg, #f8f9ff, #f0f2ff);
+            font-weight: 600;
+            color: #495057;
+            position: sticky;
+            left: 0;
+            z-index: 5;
+            border-right: 2px solid rgba(102, 126, 234, 0.2);
+        }
+        
+/* 学生姓名单元格 */
+td.student-name {
+    min-width: 100px;
+    text-align: left;
+    padding-left: 12px;
+    position: sticky;
+    left: 60px;
+    z-index: 5;
+    background: linear-gradient(135deg, #f8f9ff, #f0f2ff);
+    border-right: 2px solid rgba(102, 126, 234, 0.2);
+    font-weight: 600;
+    color: #2c3e50;
+
+ /* 添加字体大小（选择一种） */
+    font-size: 14px;                    /* 像素单位 */
+    font-size: 0.875rem;               /* 相对单位 */
+    font-size: 1em;                    /* 继承父元素 */
+    font-size: large;                  /* 关键字 */
+}
+
+/* 姓名列表头 */
+th.student-name {
+    min-width: 100px;
+    text-align: left;
+    padding-left: 12px;
+    position: sticky;
+    left: 60px;
+    z-index: 10;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    font-weight: 600;
+    border-right: 2px solid rgba(255,255,255,0.2);
+    text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+}
+       /* 序号单元格 */
+td.serial-number {
+    min-width: 60px;
+    background: linear-gradient(135deg, #f8f9ff, #f0f2ff);
+    font-weight: 700;
+    color: #2c3e50;
+    position: sticky;
+    left: 0;
+    z-index: 6;
+    border-right: 2px solid rgba(102, 126, 234, 0.2);
+}
+
+/* 序号列表头 */
+th.serial-number {
+    min-width: 60px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    font-weight: 700;
+    position: sticky;
+    left: 0;
+    z-index: 11;
+    border-right: 2px solid rgba(255,255,255,0.2);
+    text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+}
+        
+        .status-cell {
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 65px;
+            height: 45px;
+            font-weight: 600;
+            white-space: nowrap;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .status-cell::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255,255,255,0.1);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .status-cell:hover::before {
+            opacity: 1;
+        }
+        
+        .status-cell:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 2;
+        }
+        
+        .save-section {
+            margin: 30px 0;
+            text-align: center;
+            padding: 25px;
+            background: linear-gradient(135deg, #f8fff9, #f0fff4);
+            border-radius: 12px;
+            display: none;
+            border: 2px dashed #28a745;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { border-color: #28a745; }
+            50% { border-color: #20c997; }
+            100% { border-color: #28a745; }
+        }
+        
+        .btn-save {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            padding: 14px 35px;
+            font-size: 16px;
+            min-width: 180px;
+            border-radius: 25px;
+        }
+        
+        .btn-save:hover {
+            background: linear-gradient(135deg, #218838, #1e9e8a);
+        }
+        
+        .pending-count {
+            background: #ffc107;
+            color: #856404;
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            margin-left: 8px;
+            animation: bounce 1s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        .no-data {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6c757d;
+            font-size: 16px;
+            display: none;
+        }
+        
+        .no-data .icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+        
+        .connection-status {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            padding: 10px 15px;
+            border-radius: 25px;
+            font-size: 12px;
+            font-weight: 600;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            animation: slideIn 0.3s ease;
+        }
+        
+        .connected { 
+            background: linear-gradient(135deg, #d4edda, #c3e6cb);
+            color: #155724;
+            border: 2px solid #28a745;
+        }
+        
+        .disconnected { 
+            background: linear-gradient(135deg, #f8d7da, #f5c6cb);
+            color: #721c24;
+            border: 2px solid #dc3545;
+        }
+        
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding: 15px 20px;
+            background: linear-gradient(135deg, #f8f9ff, #f0f2ff);
+            border-radius: 10px;
+            border: 1px solid rgba(102, 126, 234, 0.1);
+        }
+        
+        .stat-item {
+            text-align: center;
+            flex: 1;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #667eea;
+            display: block;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #6c757d;
+            margin-top: 5px;
+        }
+        
+        /* 响应式调整 */
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            
+            .container {
+                max-width: 100%;
+                padding: 20px 15px;
+            }
+            
+            .filters {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .filter-group {
+                width: 100%;
+                justify-content: space-between;
+            }
+            
+            select {
+                flex: 1;
+            }
+            
+            .status-legend {
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="connectionStatus" class="connection-status" style="display: none;"></div>
+    
+    <div class="container">
+        <div class="header">
+            <div class="school-badge">九中</div>
+            <h1>德阳九中在校生异动登记系统</h1>
+            <p>精准记录 • 实时更新 • 便捷管理</p>
+        </div>
+        
+        <div class="filters">
+            <div class="filter-group">
+                <label>📚 年级：</label>
+                <select id="gradeSelect">
+                    <option value="">请选择年级</option>
+                </select>
+            </div>
+            
+            <div class="filter-group">
+                <label>🏫 班级：</label>
+                <select id="classSelect">
+                    <option value="">请选择班级</option>
+                </select>
+            </div>
+            
+            <button onclick="loadStudents()" id="btnQuery">
+                🔍 查询学生
+            </button>
+            <button onclick="location.reload()" class="btn-refresh">
+                🔄 刷新页面
+            </button>
+        </div>
+        
+        <div class="stats-bar" id="statsBar" style="display: none;">
+            <div class="stat-item">
+                <span class="stat-value" id="statTotal">0</span>
+                <span class="stat-label">总人数</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-value" id="statPresent">0</span>
+                <span class="stat-label">在校</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-value" id="statLeave">0</span>
+                <span class="stat-label">请假</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-value" id="statSuspend">0</span>
+                <span class="stat-label">休学</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-value" id="statTransfer">0</span>
+                <span class="stat-label">转出</span>
+            </div>
+        </div>
+        
+        <div class="status-legend">
+            <div class="legend-item">
+                <div class="legend-color status-present"></div>
+                <span>在校</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color status-leave"></div>
+                <span>请假</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color status-suspend"></div>
+                <span>休学</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color status-transfer"></div>
+                <span>转出</span>
+            </div>
+        </div>
+        
+        <div id="message" class="message"></div>
+        
+        <div id="loading" class="loading">
+            <div class="loading-spinner"></div>
+            <div>数据加载中，请稍候...</div>
+        </div>
+        
+        <div id="noData" class="no-data">
+            <div class="icon">📊</div>
+            <p>暂无学生数据或请先选择年级和班级</p>
+        </div>
+        
+        <div id="studentsContainer" class="students-container">
+            <div class="save-section">
+                <button onclick="saveAllChanges()" class="btn-save" id="btnSave">
+                    💾 保存所有更改
+                    <span id="pendingCount" class="pending-count" style="display: none;">0</span>
+                </button>
+            </div>
+            
+            <div class="status-grid">
+                <div id="studentsTable"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // JavaScript 代码保持不变，与之前相同
+        // 这里放置之前完整的JavaScript代码
+        const STATUS_TYPES = {
+            'present': { name: '在校', class: 'status-present' },
+            'leave': { name: '请假', class: 'status-leave' },
+            'suspend': { name: '休学', class: 'status-suspend' },
+            'transfer': { name: '转出', class: 'status-transfer' }
+        };
+        
+        const STATUS_CYCLE = Object.keys(STATUS_TYPES);
+        
+        let currentStudents = [];
+        let pendingUpdates = [];
+        
+        // 显示/隐藏加载状态
+        function showLoading(show, message = '数据加载中，请稍候...') {
+            const loadingEl = document.getElementById('loading');
+            const loadingText = loadingEl.querySelector('div:last-child');
+            loadingText.textContent = message;
+            loadingEl.style.display = show ? 'block' : 'none';
+        }
+        
+        // 显示消息
+        function showMessage(message, type = 'info') {
+            const messageDiv = document.getElementById('message');
+            messageDiv.textContent = message;
+            messageDiv.className = `message ${type}`;
+            messageDiv.style.display = 'block';
+            
+            if (type !== 'error') {
+                setTimeout(() => {
+                    messageDiv.style.display = 'none';
+                }, 5000);
+            }
+        }
+        
+        // 更新连接状态
+        function updateConnectionStatus(connected, message = '') {
+            const statusEl = document.getElementById('connectionStatus');
+            if (connected) {
+                statusEl.textContent = '✓ 服务器连接正常' + (message ? ` - ${message}` : '');
+                statusEl.className = 'connection-status connected';
+            } else {
+                statusEl.textContent = '✗ 连接断开' + (message ? ` - ${message}` : '');
+                statusEl.className = 'connection-status disconnected';
+            }
+            statusEl.style.display = 'block';
+        }
+        
+        // 更新待保存计数
+        function updatePendingCount() {
+            const countEl = document.getElementById('pendingCount');
+            if (pendingUpdates.length > 0) {
+                countEl.textContent = pendingUpdates.length;
+                countEl.style.display = 'inline';
+                document.querySelector('.save-section').style.display = 'block';
+            } else {
+                countEl.style.display = 'none';
+                document.querySelector('.save-section').style.display = 'none';
+            }
+        }
+        
+        // 更新统计信息
+        function updateStats(students) {
+            const stats = {
+                total: students.length,
+                present: 0,
+                leave: 0,
+                suspend: 0,
+                transfer: 0
+            };
+            
+            students.forEach(student => {
+                for (let week = 1; week <= 22; week++) {
+                    const status = student.status[week] || 'present';
+                    stats[status]++;
+                }
+            });
+            
+            document.getElementById('statTotal').textContent = stats.total;
+            document.getElementById('statPresent').textContent = stats.present;
+            document.getElementById('statLeave').textContent = stats.leave;
+            document.getElementById('statSuspend').textContent = stats.suspend;
+            document.getElementById('statTransfer').textContent = stats.transfer;
+            
+            document.getElementById('statsBar').style.display = 'flex';
+        }
+        
+        // 初始化
+        async function init() {
+            const connected = await testConnection();
+            if (connected) {
+                await loadGrades();
+                await loadClasses();
+                showMessage('系统已就绪，请选择年级和班级开始使用', 'success');
+                document.getElementById('noData').style.display = 'block';
+            }
+        }
+        
+        // 加载年级
+        async function loadGrades() {
+            try {
+                showLoading(true, '正在加载年级数据...');
+                const response = await fetch('/api/grades');
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+                const grades = await response.json();
+                
+                const select = document.getElementById('gradeSelect');
+                select.innerHTML = '<option value="">请选择年级</option>';
+                grades.forEach(grade => {
+                    const option = document.createElement('option');
+                    option.value = grade;
+                    option.textContent = grade;
+                    select.appendChild(option);
+                });
+                
+                console.log('成功加载年级:', grades);
+            } catch (error) {
+                showMessage('加载年级失败: ' + error.message, 'error');
+                console.error('加载年级错误:', error);
+            } finally {
+                showLoading(false);
+            }
+        }
+        
+        // 加载班级
+        async function loadClasses() {
+            try {
+                showLoading(true, '正在加载班级数据...');
+                const response = await fetch('/api/classes');
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+                const classes = await response.json();
+                
+                const select = document.getElementById('classSelect');
+                select.innerHTML = '<option value="">请选择班级</option>';
+                classes.forEach(className => {
+                    const option = document.createElement('option');
+                    option.value = className;
+                    option.textContent = className;
+                    select.appendChild(option);
+                });
+                
+                console.log('成功加载班级:', classes);
+            } catch (error) {
+                showMessage('加载班级失败: ' + error.message, 'error');
+                console.error('加载班级错误:', error);
+            } finally {
+                showLoading(false);
+            }
+        }
+        
+        // 加载学生数据
+        async function loadStudents() {
+            const grade = document.getElementById('gradeSelect').value;
+            const className = document.getElementById('classSelect').value;
+            
+            if (!grade || !className) {
+                showMessage('请先选择年级和班级', 'error');
+                return;
+            }
+            
+            showLoading(true, `正在加载 ${grade}${className} 的学生数据...`);
+            document.getElementById('noData').style.display = 'none';
+            document.getElementById('studentsContainer').style.display = 'none';
+            document.getElementById('statsBar').style.display = 'none';
+            
+            try {
+                const response = await fetch(`/api/students?grade=${encodeURIComponent(grade)}&class=${encodeURIComponent(className)}`);
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+                
+                currentStudents = await response.json();
+                
+                if (currentStudents.length === 0) {
+                    document.getElementById('noData').style.display = 'block';
+                    document.getElementById('noData').innerHTML = `
+                        <div class="icon">📊</div>
+                        <p>${grade}${className} 暂无学生数据</p>
+                    `;
+                    showMessage(`该班级暂无学生数据`, 'info');
+                } else {
+                    displayStudents(currentStudents);
+                    updateStats(currentStudents);
+                    document.getElementById('studentsContainer').style.display = 'block';
+                    showMessage(`成功加载 ${currentStudents.length} 名学生数据`, 'success');
+                }
+                
+                console.log(`成功加载 ${currentStudents.length} 名学生`);
+            } catch (error) {
+                showMessage('加载学生数据失败: ' + error.message, 'error');
+                console.error('加载学生错误:', error);
+                document.getElementById('noData').style.display = 'block';
+            } finally {
+                showLoading(false);
+            }
+        }
+        
+        // 显示学生表格
+        function displayStudents(students) {
+            const container = document.getElementById('studentsTable');
+            
+            let html = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th class="serial-number">序号</th>
+                            <th class="student-name">姓名</th>
+            `;
+            
+            // 添加周数列 - 1到22周
+            for (let week = 1; week <= 22; week++) {
+                html += `<th>第${week}周</th>`;
+            }
+            
+            html += `
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            
+            students.forEach((student, index) => {
+                const serialNumber = index + 1; // 从1开始的序号
+                
+                html += `
+                    <tr>
+                        <td class="student-info serial-number">${serialNumber}</td>
+                        <td class="student-info student-name">${student.name}</td>
+                `;
+                
+                // 添加1-22周的状态单元格
+                for (let week = 1; week <= 22; week++) {
+                    const status = student.status[week] || 'present';
+                    const statusInfo = STATUS_TYPES[status] || STATUS_TYPES.present;
+                    html += `
+                        <td class="status-cell ${statusInfo.class}" 
+                            onclick="changeStatus(${student.id}, ${week})"
+                            title="${student.name} - 第${week}周 - 点击切换状态 (当前: ${statusInfo.name})">
+                            ${statusInfo.name}
+                        </td>
+                    `;
+                }
+                
+                html += `</tr>`;
+            });
+            
+            html += `
+                    </tbody>
+                </table>
+            `;
+            
+            container.innerHTML = html;
+        }
+        
+        // 切换状态
+        function changeStatus(studentId, week) {
+            const student = currentStudents.find(s => s.id === studentId);
+            if (!student) {
+                showMessage('未找到学生信息', 'error');
+                return;
+            }
+            
+            const currentStatus = student.status[week] || 'present';
+            const currentIndex = STATUS_CYCLE.indexOf(currentStatus);
+            const nextIndex = (currentIndex + 1) % STATUS_CYCLE.length;
+            const nextStatus = STATUS_CYCLE[nextIndex];
+            const nextStatusInfo = STATUS_TYPES[nextStatus];
+            
+            // 更新内存中的数据
+            student.status[week] = nextStatus;
+            
+            // 记录待保存的更改
+            const existingUpdateIndex = pendingUpdates.findIndex(
+                update => update.studentId === studentId && update.week === week
+            );
+            
+            if (existingUpdateIndex !== -1) {
+                pendingUpdates[existingUpdateIndex].status = nextStatus;
+            } else {
+                pendingUpdates.push({ studentId, week, status: nextStatus });
+            }
+            
+            // 更新UI
+            const cell = document.querySelector(`[onclick="changeStatus(${studentId}, ${week})"]`);
+            cell.className = `status-cell ${nextStatusInfo.class}`;
+            cell.textContent = nextStatusInfo.name;
+            cell.title = `${student.name} - 第${week}周 - 点击切换状态 (当前: ${nextStatusInfo.name})`;
+            
+            // 更新待保存计数
+            updatePendingCount();
+            
+            showMessage(`已更新 ${student.name} 第${week}周状态为: ${nextStatusInfo.name} (待保存)`, 'info');
+        }
+        
+        // 保存所有更改
+        async function saveAllChanges() {
+            if (pendingUpdates.length === 0) {
+                showMessage('没有需要保存的更改', 'info');
+                return;
+            }
+            
+            const btnSave = document.getElementById('btnSave');
+            const originalText = btnSave.innerHTML;
+            
+            try {
+                btnSave.innerHTML = '💾 保存中...';
+                btnSave.disabled = true;
+                
+                showLoading(true, `正在保存 ${pendingUpdates.length} 条更改...`);
+                
+                const response = await fetch('/api/status/batch', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ updates: pendingUpdates }),
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showMessage(`✅ 成功保存 ${pendingUpdates.length} 条更改`, 'success');
+                    pendingUpdates = [];
+                    updatePendingCount();
+                    updateStats(currentStudents);
+                } else {
+                    if (result.message.includes('文件被其他程序打开')) {
+                        showMessage('❌ 保存失败：Excel文件被其他程序打开，请关闭Excel后重试', 'error');
+                    } else {
+                        throw new Error(result.message);
+                    }
+                }
+            } catch (error) {
+                if (error.message.includes('EBUSY') || error.message.includes('文件被占用')) {
+                    showMessage('❌ 保存失败：Excel文件被其他程序打开，请关闭Excel后重试', 'error');
+                } else {
+                    showMessage('❌ 保存失败: ' + error.message, 'error');
+                }
+                console.error('保存错误:', error);
+            } finally {
+                btnSave.innerHTML = '💾 保存所有更改';
+                btnSave.disabled = false;
+                showLoading(false);
+            }
+        }
+        
+        // 测试服务器连接
+        async function testConnection() {
+            try {
+                showLoading(true, '正在连接服务器...');
+                const response = await fetch('/api/health');
+                if (response.ok) {
+                    const result = await response.json();
+                    updateConnectionStatus(true, result.message);
+                    return true;
+                } else {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+            } catch (error) {
+                updateConnectionStatus(false, error.message);
+                showMessage(`❌ 服务器连接失败: ${error.message}。请确保服务器正在运行在 http://localhost:3000`, 'error');
+                return false;
+            } finally {
+                showLoading(false);
+            }
+        }
+        
+        // 初始化应用
+        document.addEventListener('DOMContentLoaded', function() {
+            init();
+        });
+        
+        // 键盘快捷键
+        document.addEventListener('keydown', function(e) {
+            if (e.ctrlKey && e.key === 's') {
+                e.preventDefault();
+                saveAllChanges();
+            }
+        });
+    </script>
+</body>
+</html>
